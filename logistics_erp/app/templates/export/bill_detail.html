@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Shipping Bill Details</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        padding: 20px;
+        background-color: #f5f5f5;
+      }
+      .container {
+        max-width: 1000px;
+        margin: 0 auto;
+        background-color: white;
+        padding: 20px;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      }
+      h1 {
+        color: #333;
+      }
+      h2 {
+        color: #555;
+        border-bottom: 2px solid #007bff;
+        padding-bottom: 10px;
+        margin-top: 30px;
+      }
+      .section {
+        margin-bottom: 30px;
+      }
+      .detail-row {
+        display: flex;
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+      }
+      .detail-label {
+        font-weight: bold;
+        width: 200px;
+        color: #555;
+      }
+      .detail-value {
+        flex: 1;
+        color: #333;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+      th {
+        background-color: #007bff;
+        color: white;
+        padding: 12px;
+        text-align: left;
+        font-weight: bold;
+      }
+      td {
+        padding: 12px;
+        border-bottom: 1px solid #ddd;
+      }
+      tr:hover {
+        background-color: #f9f9f9;
+      }
+      .btn {
+        padding: 10px 20px;
+        margin-right: 10px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 1em;
+        text-decoration: none;
+        display: inline-block;
+      }
+      .btn-primary {
+        background-color: #007bff;
+        color: white;
+      }
+      .btn-primary:hover {
+        background-color: #0056b3;
+      }
+      .total-row {
+        background-color: #f0f0f0;
+        font-weight: bold;
+        font-size: 1.1em;
+      }
+      .summary {
+        background-color: #e7f3ff;
+        padding: 15px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div style="padding:0 20px 10px 20px;background:#fff;border-bottom:1px solid #eee;">
+      <div style="max-width:1000px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:12px 0;">
+        <div style="font-weight:bold;color:#004080;font-size:1.2rem;">Yeyalo Logistics</div>
+        <div>
+          <a href="{{ url_for('home') }}" style="margin-right:12px;text-decoration:none;color:#333;">Home</a>
+          <a href="{{ url_for('export.view_bills') }}" style="text-decoration:none;color:#333;">All Bills</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <a href="{{ url_for('export.view_bills') }}" class="btn btn-primary">← Back to Bills</a>
+      
+      <h1>Shipping Bill #{{ bill.id }}</h1>
+      
+      <div class="summary">
+        <strong>Bill Date:</strong> {{ bill.sb_date.strftime('%Y-%m-%d') }} | 
+        <strong>Total FOB Value:</strong> ${{ "%.2f"|format(bill.total_fob_value) }}
+      </div>
+
+      <h2>1. Master Details</h2>
+      <div class="section">
+        <div class="detail-row">
+          <div class="detail-label">Exporter Name:</div>
+          <div class="detail-value">{{ bill.exporter_name }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">IEC Code:</div>
+          <div class="detail-value">{{ bill.iec_code }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Consignee Name:</div>
+          <div class="detail-value">{{ bill.consignee_name }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Port of Loading:</div>
+          <div class="detail-value">{{ bill.port_of_loading }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Port of Discharge:</div>
+          <div class="detail-value">{{ bill.port_of_discharge }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Invoice Number:</div>
+          <div class="detail-value">{{ bill.invoice_number }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Currency:</div>
+          <div class="detail-value">{{ bill.currency }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Exchange Rate:</div>
+          <div class="detail-value">{{ bill.exchange_rate }}</div>
+        </div>
+      </div>
+
+      <h2>2. Items</h2>
+      <div class="section">
+        {% if items %}
+          <table>
+            <thead>
+              <tr>
+                <th>HS Code</th>
+                <th>Product Name</th>
+                <th>Quantity</th>
+                <th>Unit Price</th>
+                <th>Total Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in items %}
+                <tr>
+                  <td>{{ item.hs_code }}</td>
+                  <td>{{ item.product_name }}</td>
+                  <td>{{ item.quantity }}</td>
+                  <td>${{ "%.2f"|format(item.unit_price) }}</td>
+                  <td>${{ "%.2f"|format(item.total_amount) }}</td>
+                </tr>
+              {% endfor %}
+              <tr class="total-row">
+                <td colspan="4" style="text-align: right;">Grand Total:</td>
+                <td>${{ "%.2f"|format(bill.total_fob_value) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        {% else %}
+          <p>No items for this bill.</p>
+        {% endif %}
+      </div>
+
+      <div style="margin-top: 30px;">
+        <a href="{{ url_for('export.view_bills') }}" class="btn btn-primary">← Back to Bills</a>
+        <a href="{{ url_for('export.view_create_sb') }}" class="btn btn-primary">+ Create New Bill</a>
+        <a href="{{ url_for('export.download_bill_json', bill_id=bill.id) }}" class="btn btn-primary">Download JSON</a>
+        <a href="{{ url_for('export.download_bill_csv', bill_id=bill.id) }}" class="btn btn-primary">Download CSV</a>
+        <a href="{{ url_for('export.download_bill_xlsx', bill_id=bill.id) }}" class="btn btn-primary">Download XLSX</a>
+        <button class="btn" style="background:#c0392b;margin-left:6px;color:#fff" onclick="confirmDelete({{ bill.id }})">Delete Bill</button>
+      </div>
+    </div>
+  </body>
+  <script>
+    async function confirmDelete(billId){
+      if (!confirm('Are you sure you want to delete this shipping bill? This action cannot be undone.')) return;
+      try{
+        let resp = await fetch(`/export/bills/${billId}/delete`, { method: 'DELETE' });
+        let result = await resp.json();
+        if (resp.ok) {
+          // redirect back to bills list
+          window.location = '{{ url_for("export.view_bills") }}';
+        } else {
+          alert('Delete failed: ' + (result.error || JSON.stringify(result)));
+        }
+      } catch(err){
+        console.error(err);
+        alert('Delete request failed: ' + err.message);
+      }
+    }
+  </script>
+</html>

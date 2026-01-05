@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Create Shipping Bill</title>
+    <style>
+      :root{--primary:#004080;--accent:#ff9900;--muted:#666}
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        padding: 0;
+        margin: 0;
+        background: #f4f6f8;
+        color: #222;
+      }
+      .page {
+        max-width: 1100px;
+        margin: 28px auto;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 6px 18px rgba(20,30,50,0.07);
+        overflow: hidden;
+      }
+      header.page-header{display:flex;justify-content:space-between;align-items:center;padding:18px 28px;border-bottom:1px solid #eee}
+      .brand{font-weight:700;color:var(--primary);font-size:1.2rem}
+      .nav-links a{margin-left:14px;color:#333;text-decoration:none}
+      main{padding:24px}
+
+      h1{margin:6px 0 18px 0}
+
+      .section{border:1px solid #eef2f5;padding:18px;border-radius:6px;margin-bottom:18px;background:#fbfdff}
+
+      .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+      .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+      label{display:block;font-size:0.9rem;color:var(--muted);margin-bottom:6px}
+      input[type=text], input[type=number], input[type=date], textarea{width:100%;padding:10px;border:1px solid #d6dde6;border-radius:6px;font-size:0.95rem}
+      textarea{min-height:64px;resize:vertical}
+
+      .item-row{display:grid;grid-template-columns:1fr 1fr 120px 120px 100px;gap:10px;padding:12px 0;border-bottom:1px dashed #e6edf3;align-items:center}
+      .items-header{display:grid;grid-template-columns:1fr 1fr 120px 120px 100px;gap:10px;font-weight:700;color:var(--muted);padding:8px 0}
+
+      .btn{background:var(--primary);color:#fff;padding:10px 14px;border-radius:6px;border:none;cursor:pointer}
+      .btn.accent{background:var(--accent);color:#fff}
+      .btn.ghost{background:transparent;border:1px solid #d6dde6;color:#333}
+
+      .footer-actions{display:flex;gap:12px;align-items:center;margin-top:8px}
+
+      @media(max-width:880px){.grid{grid-template-columns:1fr}.grid-3{grid-template-columns:1fr}.item-row{grid-template-columns:1fr}} 
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="page-header">
+        <div class="brand">Yeyalo Logistics</div>
+        <div class="nav-links">
+          <a href="{{ url_for('home') }}">Home</a>
+          <a href="{{ url_for('export.view_bills') }}">Billing</a>
+        </div>
+      </header>
+
+      <main>
+        <h1>New Shipping Bill</h1>
+
+        <div class="section">
+          <h3>1. Master Details</h3>
+          <div class="grid">
+            <div>
+              <label>SB Number *</label>
+              <input type="text" id="sb_number" placeholder="Shipping Bill Number" />
+            </div>
+            <div>
+              <label>SB Date *</label>
+              <input type="date" id="sb_date" />
+            </div>
+            <div>
+              <label>Exporter Name *</label>
+              <input type="text" id="exporter" placeholder="Exporter Name" />
+            </div>
+            <div>
+              <label>IEC Code *</label>
+              <input type="text" id="iec" placeholder="IEC Code" />
+            </div>
+            <div>
+              <label>Exporter Address</label>
+              <textarea id="exporter_addr" placeholder="Exporter address"></textarea>
+            </div>
+            <div>
+              <label>Consignee Name *</label>
+              <input type="text" id="consignee" placeholder="Consignee Name" />
+            </div>
+            <div>
+              <label>Consignee Address</label>
+              <textarea id="consignee_addr" placeholder="Consignee address"></textarea>
+            </div>
+            <div>
+              <label>Invoice Number *</label>
+              <input type="text" id="invoice" placeholder="Invoice No" />
+            </div>
+            <div>
+              <label>Port of Loading</label>
+              <input type="text" id="pol" placeholder="Port of Loading" />
+            </div>
+            <div>
+              <label>Port of Discharge</label>
+              <input type="text" id="pod" placeholder="Port of Discharge" />
+            </div>
+            <div>
+              <label>Country of Origin</label>
+              <input type="text" id="country_origin" placeholder="Country of Origin" />
+            </div>
+            <div>
+              <label>Marks & Numbers</label>
+              <input type="text" id="marks" placeholder="Marks & Numbers" />
+            </div>
+            <div>
+              <label>Number of Packages</label>
+              <input type="number" id="packages" placeholder="No. of packages" />
+            </div>
+            <div>
+              <label>Gross Weight (kg)</label>
+              <input type="number" id="gross_weight" placeholder="Gross weight" step="0.01" />
+            </div>
+            <div>
+              <label>Net Weight (kg)</label>
+              <input type="number" id="net_weight" placeholder="Net weight" step="0.01" />
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>2. Items</h3>
+          <div class="items-header">
+            <div>HS Code</div>
+            <div>Product / Description</div>
+            <div>Qty</div>
+            <div>Unit Price</div>
+            <div>Unit</div>
+          </div>
+          <div id="itemsContainer"></div>
+          <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
+            <button type="button" class="btn ghost" onclick="addItemRow()">+ Add Item</button>
+            <div style="color:var(--muted);font-size:0.95rem">Add at least one item</div>
+          </div>
+        </div>
+
+        <div class="footer-actions">
+          <button class="btn accent" onclick="submitBill()">Save Shipping Bill</button>
+          <button class="btn ghost" type="button" onclick="resetForm()">Reset</button>
+        </div>
+
+      </main>
+    </div>
+
+    <script>
+      // Add a new row for an item
+      function addItemRow(data={}) {
+        let div = document.createElement("div");
+        div.className = "item-row";
+        div.innerHTML = `
+                <input type="text" class="hs" placeholder="HS Code" value="${data.hs||''}">
+                <input type="text" class="prod" placeholder="Product Name / Description" value="${data.product_name||''}">
+                <input type="number" class="qty" placeholder="Qty" step="0.01" value="${data.quantity||''}">
+                <input type="number" class="price" placeholder="Unit Price" step="0.01" value="${data.unit_price||''}">
+                <input type="text" class="unit" placeholder="Unit (pcs, kg...)" value="${data.unit||''}">
+            `;
+        document.getElementById("itemsContainer").appendChild(div);
+      }
+
+      // Submit to API
+      async function submitBill() {
+        // 1. Gather Header Data
+        let data = {
+          sb_number: document.getElementById("sb_number").value,
+          sb_date: document.getElementById("sb_date").value,
+          exporter_name: document.getElementById("exporter").value,
+          iec_code: document.getElementById("iec").value,
+          consignee_name: document.getElementById("consignee").value,
+          port_of_loading: document.getElementById("pol").value,
+          port_of_discharge: document.getElementById("pod").value,
+          invoice_number: document.getElementById("invoice").value,
+          currency: "USD",
+          items: [],
+        };
+
+        // Validate master details
+        if (!data.sb_number || !data.sb_date || !data.exporter_name || !data.iec_code || !data.consignee_name || !data.invoice_number) {
+          alert("Please fill in required Master Details (SB number, date, exporter, IEC, consignee, invoice)!");
+          return;
+        }
+
+        // 2. Gather Items Data
+        let rows = document.querySelectorAll(".item-row");
+        rows.forEach((row) => {
+          let hs = row.querySelector(".hs").value;
+          let prod = row.querySelector(".prod").value;
+          let qty = row.querySelector(".qty").value;
+          let price = row.querySelector(".price").value;
+          let unit = (row.querySelector(".unit")||{}).value || '';
+          
+          // Only add items that have at least HS code and product name
+          if (hs && prod && qty && price) {
+            data.items.push({
+              hs_code: hs,
+              product_name: prod,
+              quantity: qty,
+              unit_price: price,
+              unit: unit
+            });
+          }
+        });
+
+        if (data.items.length === 0) {
+          alert("Please add at least one item with complete details!");
+          return;
+        }
+
+        // 3. Send to Backend
+        try {
+          console.log('Sending data:', JSON.stringify(data, null, 2));
+          let response = await fetch("/export/api/shipping-bill", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+
+          console.log('Response status:', response.status);
+          let result = await response.json();
+          console.log('Response body:', result);
+            if (response.ok) {
+            alert(
+              "Success! Bill ID: " +
+                result.sb_id +
+                "\nTotal Value: " +
+                result.total_fob
+            );
+            // Reset form
+            resetForm();
+          } else {
+            alert("Error: " + result.error);
+          }
+        } catch (error) {
+          console.error("Request failed:", error);
+          alert("Failed to submit: " + error.message);
+        }
+      }
+
+      // Add one empty row to start
+      addItemRow();
+
+      function resetForm(){
+        document.getElementById("sb_number").value = "";
+        document.getElementById("sb_date").value = "";
+        document.getElementById("exporter").value = "";
+        document.getElementById("iec").value = "";
+        document.getElementById("exporter_addr").value = "";
+        document.getElementById("consignee").value = "";
+        document.getElementById("consignee_addr").value = "";
+        document.getElementById("pol").value = "";
+        document.getElementById("pod").value = "";
+        document.getElementById("invoice").value = "";
+        document.getElementById("country_origin").value = "";
+        document.getElementById("marks").value = "";
+        document.getElementById("packages").value = "";
+        document.getElementById("gross_weight").value = "";
+        document.getElementById("net_weight").value = "";
+        document.getElementById("itemsContainer").innerHTML = "";
+        addItemRow();
+      }
+    </script>
+  </body>
+</html>

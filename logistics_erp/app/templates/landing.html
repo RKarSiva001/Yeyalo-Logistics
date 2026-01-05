@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yeyalo Logistics | ERP Solutions</title>
+    <style>
+      /* General Reset */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        line-height: 1.6;
+        color: #333;
+      }
+
+      /* Navigation */
+      nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 5%;
+        background-color: #fff;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+
+      .logo {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #004080; /* Logistics Blue */
+      }
+
+      .nav-links a {
+        text-decoration: none;
+        color: #333;
+        margin-left: 20px;
+        font-weight: 500;
+      }
+
+      .nav-links a:hover {
+        color: #004080;
+      }
+
+      /* Hero Section */
+      .hero {
+        background: linear-gradient(
+            rgba(0, 64, 128, 0.8),
+            rgba(0, 64, 128, 0.8)
+          ),
+          url("https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80");
+        background-size: cover;
+        background-position: center;
+        height: 80vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        color: white;
+        padding: 0 20px;
+      }
+
+      .hero h1 {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+      }
+
+      .hero p {
+        font-size: 1.2rem;
+        margin-bottom: 2rem;
+        max-width: 600px;
+      }
+
+      .btn {
+        padding: 12px 30px;
+        background-color: #ff9900; /* Accent Orange */
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        font-weight: bold;
+        transition: background 0.3s;
+      }
+
+      .btn:hover {
+        background-color: #e68a00;
+      }
+
+      /* Features Section */
+      .features {
+        padding: 4rem 5%;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        background-color: #f4f4f4;
+      }
+
+      .feature-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 8px;
+        text-align: center;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      .feature-card h3 {
+        margin-bottom: 1rem;
+        color: #004080;
+      }
+
+      /* Footer */
+      footer {
+        background-color: #222;
+        color: white;
+        text-align: center;
+        padding: 2rem 0;
+        margin-top: auto;
+      }
+
+      /* Responsive tweaks */
+      @media (max-width: 600px) {
+        .hero h1 {
+          font-size: 2rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="logo">Yeyalo Logistics</div>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="{{ url_for('export.view_bills') }}">Billing</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <h1>Smart Management for Modern Logistics</h1>
+      <p>
+        Streamline your fleets, track shipments in real-time, and optimize
+        routes with the Yeyalo ERP system.
+      </p>
+      <a href="{{ url_for('export.view_create_sb') }}" class="btn">Get Started</a>
+    </header>
+
+    <section class="features" id="features">
+      <div class="feature-card">
+        <h3>Real-Time Tracking</h3>
+        <p>
+          Know exactly where your trucks are 24/7 with our live GPS integration.
+        </p>
+      </div>
+      <div class="feature-card">
+        <h3>Fleet Analytics</h3>
+        <p>Monitor fuel consumption and driver performance to cut costs.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Automated Billing</h3>
+        <p>Generate invoices instantly upon delivery confirmation.</p>
+      </div>
+    </section>
+
+    <footer>
+      <p>&copy; 2026 Yeyalo Logistics. All rights reserved.</p>
+    </footer>
+  </body>
+</html>
