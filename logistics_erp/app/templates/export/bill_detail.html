@@ -1,213 +1,321 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title>Shipping Bill Details</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shipping Bill #{{ bill.id }} | Details</title>
     <style>
+      /* --- 1. Dark Theme Variables --- */
+      :root {
+        --bg-main: #0f172a;       /* Deep Navy */
+        --bg-card: #1e293b;       /* Lighter Navy */
+        --primary: #3b82f6;       /* Bright Blue */
+        --success: #10b981;       /* Green for money */
+        --danger: #ef4444;        /* Red for delete */
+        --text-main: #f8fafc;     /* White */
+        --text-muted: #94a3b8;    /* Grey */
+        --border: #334155;        /* Subtle Border */
+      }
+
+      * { box-sizing: border-box; }
+
       body {
-        font-family: sans-serif;
-        padding: 20px;
-        background-color: #f5f5f5;
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+        background-color: var(--bg-main);
+        color: var(--text-main);
+        margin: 0;
+        padding-bottom: 40px;
       }
+
+      a { text-decoration: none; transition: 0.2s; }
+
+      /* --- 2. Navigation --- */
+      .navbar {
+        background: var(--bg-card);
+        border-bottom: 1px solid var(--border);
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .brand { font-weight: bold; color: var(--primary); font-size: 1.2rem; }
+      .nav-links a { color: var(--text-muted); margin-left: 15px; font-weight: 500; }
+      .nav-links a:hover { color: var(--text-main); }
+
+      /* --- 3. Main Layout --- */
       .container {
-        max-width: 1000px;
-        margin: 0 auto;
-        background-color: white;
-        padding: 20px;
-        border-radius: 5px;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        max-width: 1100px;
+        margin: 30px auto;
+        padding: 0 20px;
       }
-      h1 {
-        color: #333;
+
+      .header-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
       }
-      h2 {
-        color: #555;
-        border-bottom: 2px solid #007bff;
-        padding-bottom: 10px;
-        margin-top: 30px;
-      }
-      .section {
+      
+      h1 { margin: 0; font-size: 1.8rem; }
+      .bill-id { color: var(--text-muted); font-weight: 400; font-size: 1rem; }
+
+      /* --- 4. Information Cards (Grid) --- */
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
         margin-bottom: 30px;
       }
+
+      .card {
+        background: var(--bg-card);
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        padding: 20px;
+      }
+
+      .card h3 {
+        margin: 0 0 15px 0;
+        font-size: 1rem;
+        color: var(--primary);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 8px;
+      }
+
       .detail-row {
         display: flex;
-        padding: 10px 0;
-        border-bottom: 1px solid #eee;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        font-size: 0.95rem;
       }
-      .detail-label {
-        font-weight: bold;
-        width: 200px;
-        color: #555;
+      .label { color: var(--text-muted); }
+      .val { font-weight: 600; text-align: right; }
+
+      /* --- 5. Items Table --- */
+      .table-container {
+        background: var(--bg-card);
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        margin-bottom: 30px;
       }
-      .detail-value {
-        flex: 1;
-        color: #333;
-      }
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 20px;
-      }
+      
+      table { width: 100%; border-collapse: collapse; }
+      
       th {
-        background-color: #007bff;
-        color: white;
-        padding: 12px;
-        text-align: left;
-        font-weight: bold;
-      }
-      td {
-        padding: 12px;
-        border-bottom: 1px solid #ddd;
-      }
-      tr:hover {
-        background-color: #f9f9f9;
-      }
-      .btn {
-        padding: 10px 20px;
-        margin-right: 10px;
-        border: none;
-        border-radius: 4px;
-        cursor: pointer;
-        font-size: 1em;
-        text-decoration: none;
-        display: inline-block;
-      }
-      .btn-primary {
-        background-color: #007bff;
-        color: white;
-      }
-      .btn-primary:hover {
-        background-color: #0056b3;
-      }
-      .total-row {
-        background-color: #f0f0f0;
-        font-weight: bold;
-        font-size: 1.1em;
-      }
-      .summary {
-        background-color: #e7f3ff;
+        background: rgba(59, 130, 246, 0.1); /* Low opacity blue */
+        color: var(--primary);
         padding: 15px;
-        border-radius: 4px;
-        margin-bottom: 20px;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 1px solid var(--border);
+      }
+      
+      td {
+        padding: 15px;
+        border-bottom: 1px solid var(--border);
+        color: var(--text-muted);
+      }
+      
+      tr:last-child td { border-bottom: none; }
+      tr:hover td { background: rgba(255,255,255,0.02); color: var(--text-main); }
+
+      .total-row td {
+        background: rgba(16, 185, 129, 0.1); /* Low opacity green */
+        color: var(--success);
+        font-weight: bold;
+        font-size: 1.1rem;
+      }
+
+      /* --- 6. Buttons --- */
+      .btn-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        padding: 10px 16px;
+        border-radius: 6px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .btn-ghost { background: transparent; border-color: var(--border); color: var(--text-muted); }
+      .btn-ghost:hover { border-color: var(--text-main); color: var(--text-main); }
+
+      .btn-primary { background: var(--primary); color: white; }
+      .btn-primary:hover { background: #2563eb; }
+
+      .btn-danger { background: rgba(239, 68, 68, 0.1); color: var(--danger); border-color: var(--danger); }
+      .btn-danger:hover { background: var(--danger); color: white; }
+
+      .btn-download { background: #334155; color: white; }
+      .btn-download:hover { background: #475569; }
+
+      /* --- 7. Print Styles (Saves Ink) --- */
+      @media print {
+        body { background: white; color: black; }
+        .navbar, .btn-group, .btn { display: none; }
+        .card, .table-container { border: 1px solid #ccc; box-shadow: none; background: white; }
+        th { color: black; background: #eee; }
+        td, .label { color: black; }
+        .val { color: black; }
       }
     </style>
   </head>
   <body>
-    <div style="padding:0 20px 10px 20px;background:#fff;border-bottom:1px solid #eee;">
-      <div style="max-width:1000px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:12px 0;">
-        <div style="font-weight:bold;color:#004080;font-size:1.2rem;">Yeyalo Logistics</div>
-        <div>
-          <a href="{{ url_for('home') }}" style="margin-right:12px;text-decoration:none;color:#333;">Home</a>
-          <a href="{{ url_for('export.view_bills') }}" style="text-decoration:none;color:#333;">All Bills</a>
-        </div>
+
+    <nav class="navbar">
+      <div class="brand">Yeyalo Logistics</div>
+      <div class="nav-links">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('export.view_bills') }}">All Bills</a>
       </div>
-    </div>
+    </nav>
 
     <div class="container">
-      <a href="{{ url_for('export.view_bills') }}" class="btn btn-primary">← Back to Bills</a>
       
-      <h1>Shipping Bill #{{ bill.id }}</h1>
-      
-      <div class="summary">
-        <strong>Bill Date:</strong> {{ bill.sb_date.strftime('%Y-%m-%d') }} | 
-        <strong>Total FOB Value:</strong> ${{ "%.2f"|format(bill.total_fob_value) }}
-      </div>
-
-      <h2>1. Master Details</h2>
-      <div class="section">
-        <div class="detail-row">
-          <div class="detail-label">Exporter Name:</div>
-          <div class="detail-value">{{ bill.exporter_name }}</div>
+      <div class="header-actions">
+        <div>
+          <a href="{{ url_for('export.view_bills') }}" class="btn btn-ghost" style="margin-bottom:10px;">← Back</a>
+          <h1>Shipping Bill Details <span class="bill-id">#{{ bill.id }}</span></h1>
         </div>
-        <div class="detail-row">
-          <div class="detail-label">IEC Code:</div>
-          <div class="detail-value">{{ bill.iec_code }}</div>
-        </div>
-        <div class="detail-row">
-          <div class="detail-label">Consignee Name:</div>
-          <div class="detail-value">{{ bill.consignee_name }}</div>
-        </div>
-        <div class="detail-row">
-          <div class="detail-label">Port of Loading:</div>
-          <div class="detail-value">{{ bill.port_of_loading }}</div>
-        </div>
-        <div class="detail-row">
-          <div class="detail-label">Port of Discharge:</div>
-          <div class="detail-value">{{ bill.port_of_discharge }}</div>
-        </div>
-        <div class="detail-row">
-          <div class="detail-label">Invoice Number:</div>
-          <div class="detail-value">{{ bill.invoice_number }}</div>
-        </div>
-        <div class="detail-row">
-          <div class="detail-label">Currency:</div>
-          <div class="detail-value">{{ bill.currency }}</div>
-        </div>
-        <div class="detail-row">
-          <div class="detail-label">Exchange Rate:</div>
-          <div class="detail-value">{{ bill.exchange_rate }}</div>
+        <div class="btn-group">
+          <a href="{{ url_for('export.view_create_sb') }}" class="btn btn-primary">
+            <span>+ New Bill</span>
+          </a>
+          <button class="btn btn-danger" onclick="confirmDelete({{ bill.id }})">
+            <span>Delete</span>
+          </button>
         </div>
       </div>
 
-      <h2>2. Items</h2>
-      <div class="section">
+      <div class="grid-3">
+        
+        <div class="card">
+          <h3>Parties Involved</h3>
+          <div class="detail-row">
+            <span class="label">Exporter:</span>
+            <span class="val">{{ bill.exporter_name }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">IEC Code:</span>
+            <span class="val">{{ bill.iec_code }}</span>
+          </div>
+          <div style="border-top:1px dashed var(--border); margin:10px 0;"></div>
+          <div class="detail-row">
+            <span class="label">Consignee:</span>
+            <span class="val">{{ bill.consignee_name }}</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Logistics</h3>
+          <div class="detail-row">
+            <span class="label">Port of Loading:</span>
+            <span class="val">{{ bill.port_of_loading }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Port of Discharge:</span>
+            <span class="val">{{ bill.port_of_discharge }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Bill Date:</span>
+            <span class="val">{{ bill.sb_date.strftime('%Y-%m-%d') }}</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Financials</h3>
+          <div class="detail-row">
+            <span class="label">Invoice No:</span>
+            <span class="val">{{ bill.invoice_number }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Currency:</span>
+            <span class="val">{{ bill.currency }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Exchange Rate:</span>
+            <span class="val">{{ bill.exchange_rate }}</span>
+          </div>
+          <div class="detail-row" style="margin-top:15px; color:var(--success)">
+            <span class="label" style="color:var(--success)">Total FOB:</span>
+            <span class="val" style="font-size:1.2rem">${{ "%.2f"|format(bill.total_fob_value) }}</span>
+          </div>
+        </div>
+
+      </div>
+
+      <h3 style="margin-bottom:15px; color:var(--text-main)">Items Declared</h3>
+      <div class="table-container">
         {% if items %}
           <table>
             <thead>
               <tr>
                 <th>HS Code</th>
-                <th>Product Name</th>
-                <th>Quantity</th>
+                <th>Product</th>
+                <th>Qty</th>
                 <th>Unit Price</th>
-                <th>Total Amount</th>
+                <th style="text-align:right">Amount</th>
               </tr>
             </thead>
             <tbody>
               {% for item in items %}
                 <tr>
-                  <td>{{ item.hs_code }}</td>
-                  <td>{{ item.product_name }}</td>
+                  <td><span style="background:rgba(255,255,255,0.1); padding:4px 8px; border-radius:4px; font-size:0.85rem">{{ item.hs_code }}</span></td>
+                  <td style="color:var(--text-main)">{{ item.product_name }}</td>
                   <td>{{ item.quantity }}</td>
                   <td>${{ "%.2f"|format(item.unit_price) }}</td>
-                  <td>${{ "%.2f"|format(item.total_amount) }}</td>
+                  <td style="text-align:right">${{ "%.2f"|format(item.total_amount) }}</td>
                 </tr>
               {% endfor %}
               <tr class="total-row">
-                <td colspan="4" style="text-align: right;">Grand Total:</td>
-                <td>${{ "%.2f"|format(bill.total_fob_value) }}</td>
+                <td colspan="4" style="text-align: right;">Grand Total (FOB)</td>
+                <td style="text-align:right">${{ "%.2f"|format(bill.total_fob_value) }}</td>
               </tr>
             </tbody>
           </table>
         {% else %}
-          <p>No items for this bill.</p>
+          <div style="padding:20px; text-align:center; color:var(--text-muted)">No items found for this bill.</div>
         {% endif %}
       </div>
 
-      <div style="margin-top: 30px;">
-        <a href="{{ url_for('export.view_bills') }}" class="btn btn-primary">← Back to Bills</a>
-        <a href="{{ url_for('export.view_create_sb') }}" class="btn btn-primary">+ Create New Bill</a>
-        <a href="{{ url_for('export.download_bill_json', bill_id=bill.id) }}" class="btn btn-primary">Download JSON</a>
-        <a href="{{ url_for('export.download_bill_csv', bill_id=bill.id) }}" class="btn btn-primary">Download CSV</a>
-        <a href="{{ url_for('export.download_bill_xlsx', bill_id=bill.id) }}" class="btn btn-primary">Download XLSX</a>
-        <button class="btn" style="background:#c0392b;margin-left:6px;color:#fff" onclick="confirmDelete({{ bill.id }})">Delete Bill</button>
+      <div style="margin-top: 30px; background: var(--bg-card); padding:20px; border-radius:8px; border:1px solid var(--border)">
+        <h4 style="margin:0 0 15px 0; color:var(--text-muted)">Export Data</h4>
+        <div class="btn-group">
+          <a href="{{ url_for('export.download_bill_json', bill_id=bill.id) }}" class="btn btn-download">Download JSON</a>
+          <a href="{{ url_for('export.download_bill_csv', bill_id=bill.id) }}" class="btn btn-download">Download CSV</a>
+          <a href="{{ url_for('export.download_bill_xlsx', bill_id=bill.id) }}" class="btn btn-download">Download XLSX</a>
+        </div>
       </div>
+
     </div>
-  </body>
-  <script>
-    async function confirmDelete(billId){
-      if (!confirm('Are you sure you want to delete this shipping bill? This action cannot be undone.')) return;
-      try{
-        let resp = await fetch(`/export/bills/${billId}/delete`, { method: 'DELETE' });
-        let result = await resp.json();
-        if (resp.ok) {
-          // redirect back to bills list
-          window.location = '{{ url_for("export.view_bills") }}';
-        } else {
-          alert('Delete failed: ' + (result.error || JSON.stringify(result)));
+
+    <script>
+      async function confirmDelete(billId){
+        if (!confirm('Are you sure you want to delete this shipping bill? This action cannot be undone.')) return;
+        try{
+          let resp = await fetch(`/export/bills/${billId}/delete`, { method: 'DELETE' });
+          let result = await resp.json();
+          if (resp.ok) {
+            window.location = '{{ url_for("export.view_bills") }}';
+          } else {
+            alert('Delete failed: ' + (result.error || JSON.stringify(result)));
+          }
+        } catch(err){
+          console.error(err);
+          alert('Delete request failed: ' + err.message);
         }
-      } catch(err){
-        console.error(err);
-        alert('Delete request failed: ' + err.message);
       }
-    }
-  </script>
+    </script>
+  </body>
 </html>

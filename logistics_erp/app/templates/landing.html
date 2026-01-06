@@ -3,172 +3,333 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Yeyalo Logistics | ERP Solutions</title>
+    <title>Yeyalo Logistics | Next-Gen ERP</title>
     <style>
-      /* General Reset */
+      /* --- 1. Variables & Reset (Dark Theme) --- */
+      :root {
+        --bg-main: #0f172a;       /* Deep Navy Background */
+        --bg-surface: #1e293b;    /* Lighter Navy for Cards */
+        --primary: #3b82f6;       /* Bright Blue */
+        --accent: #f59e0b;        /* Amber/Orange */
+        --text-main: #f8fafc;     /* White/Off-White */
+        --text-muted: #94a3b8;    /* Grey text */
+        --border: #334155;        /* Subtle border color */
+        --glow: 0 0 20px rgba(59, 130, 246, 0.15); /* Soft blue glow */
+      }
+
       * {
         margin: 0;
         padding: 0;
         box-sizing: border-box;
-        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       }
 
       body {
+        background-color: var(--bg-main);
+        color: var(--text-main);
         line-height: 1.6;
-        color: #333;
+        overflow-x: hidden; /* Prevents horizontal scrollbar */
       }
 
-      /* Navigation */
+      a { text-decoration: none; transition: 0.3s; }
+      ul { list-style: none; }
+
+      /* --- 2. Navigation --- */
       nav {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 1rem 5%;
-        background-color: #fff;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        padding: 1.2rem 5%;
+        background-color: rgba(15, 23, 42, 0.95); /* Glass effect */
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
         position: sticky;
         top: 0;
-        z-index: 10;
+        z-index: 100;
       }
 
       .logo {
         font-size: 1.5rem;
-        font-weight: bold;
-        color: #004080; /* Logistics Blue */
+        font-weight: 800;
+        color: var(--primary);
+        letter-spacing: -0.5px;
       }
 
       .nav-links a {
-        text-decoration: none;
-        color: #333;
-        margin-left: 20px;
+        color: var(--text-muted);
+        margin-left: 30px;
         font-weight: 500;
+        font-size: 0.95rem;
       }
 
-      .nav-links a:hover {
-        color: #004080;
-      }
+      .nav-links a:hover { color: var(--accent); }
 
-      /* Hero Section */
+      .nav-cta {
+        background: var(--primary);
+        color: white !important;
+        padding: 8px 18px;
+        border-radius: 6px;
+        margin-left: 20px;
+      }
+      .nav-cta:hover { background: #2563eb; }
+
+      /* --- 3. Hero Section --- */
       .hero {
-        background: linear-gradient(
-            rgba(0, 64, 128, 0.8),
-            rgba(0, 64, 128, 0.8)
-          ),
-          url("https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80");
-        background-size: cover;
-        background-position: center;
-        height: 80vh;
+        position: relative;
+        height: 85vh;
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: center;
         text-align: center;
-        color: white;
         padding: 0 20px;
+        /* Dark Gradient Overlay over image */
+        background: linear-gradient(to bottom, rgba(15, 23, 42, 0.7), var(--bg-main)),
+                    url("https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80");
+        background-size: cover;
+        background-position: center;
       }
 
       .hero h1 {
-        font-size: 3rem;
-        margin-bottom: 1rem;
+        font-size: 3.5rem;
+        font-weight: 800;
+        line-height: 1.2;
+        margin-bottom: 1.5rem;
+        background: linear-gradient(to right, #fff, #94a3b8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
       }
 
       .hero p {
-        font-size: 1.2rem;
-        margin-bottom: 2rem;
-        max-width: 600px;
+        font-size: 1.25rem;
+        color: var(--text-muted);
+        max-width: 650px;
+        margin-bottom: 2.5rem;
       }
 
-      .btn {
-        padding: 12px 30px;
-        background-color: #ff9900; /* Accent Orange */
-        color: white;
-        text-decoration: none;
-        border-radius: 5px;
-        font-weight: bold;
-        transition: background 0.3s;
+      .btn-main {
+        padding: 14px 36px;
+        background-color: var(--accent);
+        color: #fff;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+      }
+      .btn-main:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(245, 158, 11, 0.6);
       }
 
-      .btn:hover {
-        background-color: #e68a00;
+      /* --- 4. Stats Strip --- */
+      .stats-container {
+        display: flex;
+        justify-content: center;
+        gap: 4rem;
+        padding: 2rem 5%;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 4rem;
       }
+      .stat-item { text-align: center; }
+      .stat-num { font-size: 2rem; font-weight: bold; color: var(--primary); display: block; }
+      .stat-label { font-size: 0.9rem; color: var(--text-muted); }
 
-      /* Features Section */
+      /* --- 5. Features Grid --- */
+      .section-title {
+        text-align: center;
+        margin-bottom: 3rem;
+      }
+      .section-title h2 { font-size: 2.5rem; margin-bottom: 10px; }
+      .section-title p { color: var(--text-muted); }
+
       .features {
-        padding: 4rem 5%;
+        padding: 0 5% 5rem 5%;
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
         gap: 2rem;
-        background-color: #f4f4f4;
       }
 
       .feature-card {
-        background: white;
-        padding: 2rem;
+        background: var(--bg-surface);
+        padding: 2.5rem;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        transition: 0.3s;
+      }
+
+      .feature-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--primary);
+        box-shadow: var(--glow);
+      }
+
+      .icon-box {
+        width: 50px; height: 50px;
+        background: rgba(59, 130, 246, 0.1);
+        color: var(--primary);
+        display: flex; align-items: center; justify-content: center;
         border-radius: 8px;
-        text-align: center;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        margin-bottom: 1.5rem;
+        font-size: 1.5rem;
       }
 
-      .feature-card h3 {
+      .feature-card h3 { 
         margin-bottom: 1rem;
-        color: #004080;
+        font-size: 1.3rem;
+        color: var(--primary);
+        margin-top: 1rem;
       }
+      .feature-card p { color: var(--text-muted); font-size: 0.95rem; }
 
-      /* Footer */
-      footer {
-        background-color: #222;
-        color: white;
+      /* --- 6. Steps Section (New) --- */
+      .steps-section {
+        background: var(--bg-surface);
+        padding: 5rem 5%;
+      }
+      .steps-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
         text-align: center;
-        padding: 2rem 0;
-        margin-top: auto;
       }
-
-      /* Responsive tweaks */
-      @media (max-width: 600px) {
-        .hero h1 {
-          font-size: 2rem;
-        }
+      .step-num {
+        font-size: 4rem;
+        font-weight: 900;
+        color: rgba(255,255,255,0.05);
+        margin-bottom: -30px;
+        position: relative;
+        z-index: 0;
+      }
+      .step-content { position: relative; z-index: 1; }
+      
+      /* --- 7. Footer --- */
+      footer {
+        border-top: 1px solid var(--border);
+        background-color: #0b1120;
+        color: var(--text-muted);
+        text-align: center;
+        padding: 3rem 0;
+        margin-top: 4rem;
+      }
+      
+      /* Mobile */
+      @media (max-width: 768px) {
+        .hero h1 { font-size: 2.5rem; }
+        .stats-container { flex-direction: column; gap: 2rem; }
+        .steps-grid { grid-template-columns: 1fr; }
+        .nav-links { display: none; } /* Simplified mobile nav hiding */
       }
     </style>
   </head>
   <body>
+
     <nav>
       <div class="logo">Yeyalo Logistics</div>
       <div class="nav-links">
         <a href="#features">Features</a>
-        <a href="#pricing">Pricing</a>
-        <a href="{{ url_for('export.view_bills') }}">Billing</a>
+        <a href="#how-it-works">How it Works</a>
+        <a href="{{ url_for('export.view_bills') }}">Manage Bills</a>
+        <a href="{{ url_for('export.view_create_sb') }}" class="nav-cta">Get Started</a>
       </div>
     </nav>
 
     <header class="hero">
-      <h1>Smart Management for Modern Logistics</h1>
+      <h1>Logistics Management <br> Reimagined.</h1>
       <p>
-        Streamline your fleets, track shipments in real-time, and optimize
-        routes with the Yeyalo ERP system.
+        The all-in-one ERP platform to streamline your fleets, track global shipments, 
+        and automate your customs billing in seconds.
       </p>
-      <a href="{{ url_for('export.view_create_sb') }}" class="btn">Get Started</a>
+      <a href="{{ url_for('export.view_create_sb') }}" class="btn-main">Create Shipping Bill</a>
     </header>
 
-    <section class="features" id="features">
+    <section class="stats-container">
+      <div class="stat-item">
+        <span class="stat-num">5,000+</span>
+        <span class="stat-label">Trucks Tracked</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">98%</span>
+        <span class="stat-label">On-Time Delivery</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">$200M+</span>
+        <span class="stat-label">Goods Processed</span>
+      </div>
+    </section>
+
+      <div class="section-title">
+        <div class="section-header">
+          <h2>Why Choose Yeyalo?</h2>
+          <p>Everything you need to run a modern logistics company.</p>
+        </div>
+      </div>
+      
+
+    <section class="features" id="features">     
       <div class="feature-card">
-        <h3>Real-Time Tracking</h3>
+        <div class="icon-box">📍</div>
+        <h3>Live GPS Tracking</h3>
         <p>
-          Know exactly where your trucks are 24/7 with our live GPS integration.
+          Visualize your entire fleet on a single map. Get real-time updates on ETA and delays.
         </p>
       </div>
+
       <div class="feature-card">
-        <h3>Fleet Analytics</h3>
-        <p>Monitor fuel consumption and driver performance to cut costs.</p>
+        <div class="icon-box">🚚</div>
+        <h3>Fleet Management</h3>
+        <p>
+          Assign drivers and vehicles effortlessly. Monitor performance and maintenance schedules.
+        </p>      
       </div>
       <div class="feature-card">
-        <h3>Automated Billing</h3>
-        <p>Generate invoices instantly upon delivery confirmation.</p>
+        <div class="icon-box">📄</div>
+        <h3>One-Click Billing</h3>
+        <p>
+          Generate complex shipping bills and invoices automatically. Compliant with international export standards.
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="icon-box">📊</div>
+        <h3>Smart Analytics</h3>
+        <p>
+          Track fuel costs, driver performance, and vehicle maintenance schedules to maximize profit.
+        </p>
+      </div>
+    </section>
+
+    <section class="steps-section" id="how-it-works">
+      <div class="section-title">
+        <h2>How It Works</h2>
+      </div>
+      <div class="steps-grid">
+        <div>
+          <div class="step-num">01</div>
+          <div class="step-content">
+            <h3>Create Order</h3>
+            <p style="color:var(--text-muted)">Input shipment details and generate a digital Shipping Bill instantly.</p>
+          </div>
+        </div>
+        <div>
+          <div class="step-num">02</div>
+          <div class="step-content">
+            <h3>Assign & Track</h3>
+            <p style="color:var(--text-muted)">Assign a driver/vehicle and track the journey via GPS link.</p>
+          </div>
+        </div>
+        <div>
+          <div class="step-num">03</div>
+          <div class="step-content">
+            <h3>Deliver & Pay</h3>
+            <p style="color:var(--text-muted)">Confirm delivery digitally and automatically trigger the invoice.</p>
+          </div>
+        </div>
       </div>
     </section>
 
     <footer>
-      <p>&copy; 2026 Yeyalo Logistics. All rights reserved.</p>
+      <p>&copy; 2026 Yeyalo Logistics. Built for speed.</p>
     </footer>
+
   </body>
 </html>

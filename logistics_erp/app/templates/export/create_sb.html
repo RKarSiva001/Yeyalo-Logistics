@@ -1,172 +1,433 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Create Shipping Bill</title>
     <style>
-      :root{--primary:#004080;--accent:#ff9900;--muted:#666}
+      :root {
+        --primary: #2563eb;       /* Modern vibrant blue */
+        --primary-dark: #1e40af;
+        --accent: #f59e0b;        /* Amber for actions */
+        --danger: #ef4444;        /* Red for delete */
+        --bg: #f3f4f6;
+        --surface: #ffffff;
+        --text-main: #1f2937;
+        --text-muted: #6b7280;
+        --border: #e5e7eb;
+        --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      }
+
+      * { box-sizing: border-box; }
+
       body {
-        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-        padding: 0;
+        font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--text-main);
         margin: 0;
-        background: #f4f6f8;
-        color: #222;
+        padding-bottom: 40px;
+        line-height: 1.5;
       }
-      .page {
-        max-width: 1100px;
-        margin: 28px auto;
+
+      /* Layout & Container */
+      .page-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      /* Header */
+      header {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 16px 0;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+      
+      .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .brand {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .nav-links a {
+        margin-left: 20px;
+        color: var(--text-muted);
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.95rem;
+        transition: color 0.2s;
+      }
+      .nav-links a:hover { color: var(--primary); }
+
+      /* Typography */
+      h1 { font-size: 1.8rem; margin: 32px 0 24px 0; color: var(--text-main); }
+      h3 { font-size: 1.1rem; margin: 0 0 16px 0; color: var(--text-main); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+      
+      /* Cards */
+      .card {
+        background: var(--surface);
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: var(--shadow);
+        margin-bottom: 24px;
+        border: 1px solid var(--border);
+      }
+
+      /* Grids */
+      .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+      .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+      .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+
+      /* Form Elements */
+      .form-group { margin-bottom: 0; }
+      label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+      }
+      
+      input, textarea, select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 0.95rem;
+        transition: all 0.2s;
+        background: #f9fafb;
+      }
+
+      input:focus, textarea:focus {
         background: #fff;
-        border-radius: 8px;
-        box-shadow: 0 6px 18px rgba(20,30,50,0.07);
-        overflow: hidden;
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
       }
-      header.page-header{display:flex;justify-content:space-between;align-items:center;padding:18px 28px;border-bottom:1px solid #eee}
-      .brand{font-weight:700;color:var(--primary);font-size:1.2rem}
-      .nav-links a{margin-left:14px;color:#333;text-decoration:none}
-      main{padding:24px}
+      textarea { resize: vertical; min-height: 80px; }
 
-      h1{margin:6px 0 18px 0}
+      /* Items Table */
+      .items-table-header {
+        display: grid;
+        grid-template-columns: 1.5fr 3fr 1fr 1fr 1fr 1fr 40px;
+        gap: 12px;
+        padding: 12px 16px;
+        background: #f8fafc;
+        border-bottom: 1px solid var(--border);
+        border-radius: 8px 8px 0 0;
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
 
-      .section{border:1px solid #eef2f5;padding:18px;border-radius:6px;margin-bottom:18px;background:#fbfdff}
+      .item-row {
+        display: grid;
+        grid-template-columns: 1.5fr 3fr 1fr 1fr 1fr 1fr 40px;
+        gap: 12px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        align-items: center;
+        background: #fff;
+        transition: background 0.1s;
+      }
+      .item-row:hover { background: #f9fafb; }
+      
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 20px;
+        border-radius: 6px;
+        font-weight: 500;
+        cursor: pointer;
+        border: none;
+        transition: all 0.2s;
+        gap: 8px;
+        font-size: 0.95rem;
+      }
+      .btn-primary { background: var(--primary); color: white; }
+      .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+      
+      .btn-outline { background: white; border: 1px solid var(--border); color: var(--text-main); }
+      .btn-outline:hover { background: #f3f4f6; border-color: #d1d5db; }
+      
+      .btn-icon { padding: 8px; color: var(--text-muted); background: transparent; }
+      .btn-icon:hover { color: var(--danger); background: #fee2e2; }
 
-      .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-      .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-      label{display:block;font-size:0.9rem;color:var(--muted);margin-bottom:6px}
-      input[type=text], input[type=number], input[type=date], textarea{width:100%;padding:10px;border:1px solid #d6dde6;border-radius:6px;font-size:0.95rem}
-      textarea{min-height:64px;resize:vertical}
+      .summary-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-top: 16px;
+        padding-top: 16px;
+      }
 
-      .item-row{display:grid;grid-template-columns:1fr 1fr 120px 120px 100px;gap:10px;padding:12px 0;border-bottom:1px dashed #e6edf3;align-items:center}
-      .items-header{display:grid;grid-template-columns:1fr 1fr 120px 120px 100px;gap:10px;font-weight:700;color:var(--muted);padding:8px 0}
+      .total-box {
+        text-align: right;
+        background: #f8fafc;
+        padding: 16px 24px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+      }
+      .total-label { font-size: 0.9rem; color: var(--text-muted); }
+      .total-value { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
 
-      .btn{background:var(--primary);color:#fff;padding:10px 14px;border-radius:6px;border:none;cursor:pointer}
-      .btn.accent{background:var(--accent);color:#fff}
-      .btn.ghost{background:transparent;border:1px solid #d6dde6;color:#333}
+      /* Toast Notification */
+      .toast {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #fff;
+        padding: 16px 20px;
+        border-radius: 8px;
+        box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        border-left: 5px solid var(--primary);
+        display: none;
+        animation: slideIn 0.3s ease-out;
+        z-index: 100;
+      }
+      .toast.error { border-left-color: var(--danger); }
+      @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 
-      .footer-actions{display:flex;gap:12px;align-items:center;margin-top:8px}
-
-      @media(max-width:880px){.grid{grid-template-columns:1fr}.grid-3{grid-template-columns:1fr}.item-row{grid-template-columns:1fr}} 
+      /* Responsive */
+      @media (max-width: 900px) {
+        .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+        .items-table-header { display: none; } /* Hide header on mobile */
+        .item-row { grid-template-columns: 1fr; gap: 8px; padding: 16px; border: 1px solid var(--border); margin-bottom: 12px; border-radius: 8px; }
+      }
     </style>
   </head>
   <body>
-    <div class="page">
-      <header class="page-header">
-        <div class="brand">Yeyalo Logistics</div>
-        <div class="nav-links">
-          <a href="{{ url_for('home') }}">Home</a>
-          <a href="{{ url_for('export.view_bills') }}">Billing</a>
+
+    <div id="toast" class="toast">
+      <div id="toastMsg">Action Successful</div>
+    </div>
+
+    <header>
+      <div class="page-container header-content">
+        <div class="brand">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3zM21 9H3M21 15H3M12 3v18"/></svg>
+          Yeyalo Logistics
         </div>
-      </header>
+        <nav class="nav-links">
+          <a href="{{ url_for('home') }}">Dashboard</a>
+          <a href="{{ url_for('export.view_bills') }}">All Bills</a>
+          <a href="#">Settings</a>
+        </nav>
+      </div>
+    </header>
 
-      <main>
-        <h1>New Shipping Bill</h1>
+    <main class="page-container">
+      <h1>Create New Shipping Bill</h1>
 
-        <div class="section">
-          <h3>1. Master Details</h3>
-          <div class="grid">
+      <div class="card">
+        <h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          Document Details
+        </h3>
+        <div class="grid-3">
+          <div>
+            <label>SB Number <span style="color:var(--danger)">*</span></label>
+            <input type="text" id="sb_number" placeholder="e.g. SB-2023-001" />
+          </div>
+          <div>
+            <label>SB Date <span style="color:var(--danger)">*</span></label>
+            <input type="date" id="sb_date" />
+          </div>
+          <div>
+            <label>Invoice Number <span style="color:var(--danger)">*</span></label>
+            <input type="text" id="invoice" placeholder="Invoice Reference" />
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Exporter Details (From)</h3>
+          <div style="display:flex; flex-direction:column; gap:12px;">
             <div>
-              <label>SB Number *</label>
-              <input type="text" id="sb_number" placeholder="Shipping Bill Number" />
+              <label>Exporter Name <span style="color:var(--danger)">*</span></label>
+              <input type="text" id="exporter" placeholder="Company Name" />
             </div>
             <div>
-              <label>SB Date *</label>
-              <input type="date" id="sb_date" />
+              <label>IEC Code <span style="color:var(--danger)">*</span></label>
+              <input type="text" id="iec" placeholder="Import Export Code" />
             </div>
             <div>
-              <label>Exporter Name *</label>
-              <input type="text" id="exporter" placeholder="Exporter Name" />
+              <label>Address</label>
+              <textarea id="exporter_addr" placeholder="Full billing address"></textarea>
             </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Consignee Details (To)</h3>
+          <div style="display:flex; flex-direction:column; gap:12px;">
             <div>
-              <label>IEC Code *</label>
-              <input type="text" id="iec" placeholder="IEC Code" />
-            </div>
-            <div>
-              <label>Exporter Address</label>
-              <textarea id="exporter_addr" placeholder="Exporter address"></textarea>
-            </div>
-            <div>
-              <label>Consignee Name *</label>
-              <input type="text" id="consignee" placeholder="Consignee Name" />
-            </div>
-            <div>
-              <label>Consignee Address</label>
-              <textarea id="consignee_addr" placeholder="Consignee address"></textarea>
-            </div>
-            <div>
-              <label>Invoice Number *</label>
-              <input type="text" id="invoice" placeholder="Invoice No" />
-            </div>
-            <div>
-              <label>Port of Loading</label>
-              <input type="text" id="pol" placeholder="Port of Loading" />
-            </div>
-            <div>
-              <label>Port of Discharge</label>
-              <input type="text" id="pod" placeholder="Port of Discharge" />
+              <label>Consignee Name <span style="color:var(--danger)">*</span></label>
+              <input type="text" id="consignee" placeholder="Client Name" />
             </div>
             <div>
               <label>Country of Origin</label>
-              <input type="text" id="country_origin" placeholder="Country of Origin" />
+              <input type="text" id="country_origin" placeholder="e.g. India" />
             </div>
             <div>
-              <label>Marks & Numbers</label>
-              <input type="text" id="marks" placeholder="Marks & Numbers" />
-            </div>
-            <div>
-              <label>Number of Packages</label>
-              <input type="number" id="packages" placeholder="No. of packages" />
-            </div>
-            <div>
-              <label>Gross Weight (kg)</label>
-              <input type="number" id="gross_weight" placeholder="Gross weight" step="0.01" />
-            </div>
-            <div>
-              <label>Net Weight (kg)</label>
-              <input type="number" id="net_weight" placeholder="Net weight" step="0.01" />
+              <label>Address</label>
+              <textarea id="consignee_addr" placeholder="Destination address"></textarea>
             </div>
           </div>
         </div>
+      </div>
 
-        <div class="section">
-          <h3>2. Items</h3>
-          <div class="items-header">
-            <div>HS Code</div>
-            <div>Product / Description</div>
-            <div>Qty</div>
-            <div>Unit Price</div>
-            <div>Unit</div>
+      <div class="card">
+        <h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+          Shipment Logistics
+        </h3>
+        <div class="grid-4">
+          <div>
+            <label>Port of Loading</label>
+            <input type="text" id="pol" placeholder="e.g. Chennai Sea" />
           </div>
-          <div id="itemsContainer"></div>
-          <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
-            <button type="button" class="btn ghost" onclick="addItemRow()">+ Add Item</button>
-            <div style="color:var(--muted);font-size:0.95rem">Add at least one item</div>
+          <div>
+            <label>Port of Discharge</label>
+            <input type="text" id="pod" placeholder="e.g. Dubai" />
+          </div>
+          <div>
+            <label>Total Packages</label>
+            <input type="number" id="packages" placeholder="0" />
+          </div>
+          <div>
+            <label>Gross Weight (kg)</label>
+            <input type="number" id="gross_weight" placeholder="0.00" step="0.01" />
           </div>
         </div>
+      </div>
 
-        <div class="footer-actions">
-          <button class="btn accent" onclick="submitBill()">Save Shipping Bill</button>
-          <button class="btn ghost" type="button" onclick="resetForm()">Reset</button>
+      <div class="card">
+        <h3>Items List</h3>
+        
+        <div class="items-table-header">
+          <div>HS Code</div>
+          <div>Description</div>
+          <div>Qty</div>
+          <div>Price (Unit)</div>
+          <div>Unit</div>
+          <div>Total</div>
+          <div></div>
         </div>
+        
+        <div id="itemsContainer"></div>
 
-      </main>
-    </div>
+        <div class="summary-section">
+          <button type="button" class="btn btn-outline" onclick="addItemRow()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Add Item
+          </button>
+
+          <div class="total-box">
+            <div class="total-label">Grand Total (FOB)</div>
+            <div class="total-value" id="grandTotalDisplay">$0.00</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 16px; justify-content: flex-end; margin-top: 24px;">
+        <button class="btn btn-outline" type="button" onclick="resetForm()">Reset Form</button>
+        <button class="btn btn-primary" onclick="submitBill()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+          Save Shipping Bill
+        </button>
+      </div>
+
+    </main>
 
     <script>
-      // Add a new row for an item
+      // 1. Add Row Logic
       function addItemRow(data={}) {
         let div = document.createElement("div");
         div.className = "item-row";
         div.innerHTML = `
-                <input type="text" class="hs" placeholder="HS Code" value="${data.hs||''}">
-                <input type="text" class="prod" placeholder="Product Name / Description" value="${data.product_name||''}">
-                <input type="number" class="qty" placeholder="Qty" step="0.01" value="${data.quantity||''}">
-                <input type="number" class="price" placeholder="Unit Price" step="0.01" value="${data.unit_price||''}">
-                <input type="text" class="unit" placeholder="Unit (pcs, kg...)" value="${data.unit||''}">
-            `;
+            <input type="text" class="hs" placeholder="HS Code" value="${data.hs||''}">
+            <input type="text" class="prod" placeholder="Product Description" value="${data.product_name||''}">
+            <input type="number" class="qty" placeholder="0" step="0.01" value="${data.quantity||''}" oninput="calcRowTotal(this)">
+            <input type="number" class="price" placeholder="0.00" step="0.01" value="${data.unit_price||''}" oninput="calcRowTotal(this)">
+            <input type="text" class="unit" placeholder="Unit" value="${data.unit||''}">
+            <input type="text" class="row-total" placeholder="0.00" readonly style="background:#eee; border:none; font-weight:600;">
+            <button class="btn btn-icon" onclick="removeRow(this)" title="Remove Item">
+               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </button>
+        `;
         document.getElementById("itemsContainer").appendChild(div);
       }
 
-      // Submit to API
+      // 2. Remove Row
+      function removeRow(btn) {
+        let row = btn.closest('.item-row');
+        // Prevent deleting the last row if it's the only one
+        if(document.querySelectorAll('.item-row').length > 1){
+            row.remove();
+            calculateGrandTotal();
+        } else {
+            // Just clear the inputs
+            row.querySelectorAll('input').forEach(i => i.value = '');
+            showToast("Cannot delete the only row, cleared instead.", true);
+        }
+      }
+
+      // 3. Calculation Logic
+      function calcRowTotal(input) {
+        let row = input.closest('.item-row');
+        let qty = parseFloat(row.querySelector('.qty').value) || 0;
+        let price = parseFloat(row.querySelector('.price').value) || 0;
+        let total = qty * price;
+        row.querySelector('.row-total').value = total.toFixed(2);
+        calculateGrandTotal();
+      }
+
+      function calculateGrandTotal() {
+        let total = 0;
+        document.querySelectorAll('.row-total').forEach(input => {
+            total += parseFloat(input.value) || 0;
+        });
+        document.getElementById("grandTotalDisplay").innerText = "$" + total.toLocaleString('en-US', {minimumFractionDigits: 2});
+      }
+
+      // 4. Submit Logic
       async function submitBill() {
-        // 1. Gather Header Data
+        // Simple Validation
+        let requiredIds = ["sb_number", "sb_date", "exporter", "iec", "consignee", "invoice"];
+        let isValid = true;
+        
+        requiredIds.forEach(id => {
+            let el = document.getElementById(id);
+            if(!el.value.trim()) {
+                el.style.borderColor = "var(--danger)";
+                isValid = false;
+            } else {
+                el.style.borderColor = "var(--border)";
+            }
+        });
+
+        if(!isValid) {
+            showToast("Please fill in all required fields marked with *", true);
+            return;
+        }
+
         let data = {
           sb_number: document.getElementById("sb_number").value,
           sb_date: document.getElementById("sb_date").value,
@@ -180,90 +441,85 @@
           items: [],
         };
 
-        // Validate master details
-        if (!data.sb_number || !data.sb_date || !data.exporter_name || !data.iec_code || !data.consignee_name || !data.invoice_number) {
-          alert("Please fill in required Master Details (SB number, date, exporter, IEC, consignee, invoice)!");
-          return;
-        }
-
-        // 2. Gather Items Data
+        // Gather Items
         let rows = document.querySelectorAll(".item-row");
         rows.forEach((row) => {
           let hs = row.querySelector(".hs").value;
           let prod = row.querySelector(".prod").value;
           let qty = row.querySelector(".qty").value;
           let price = row.querySelector(".price").value;
-          let unit = (row.querySelector(".unit")||{}).value || '';
+          let unit = row.querySelector(".unit").value;
           
-          // Only add items that have at least HS code and product name
-          if (hs && prod && qty && price) {
+          if (hs && prod && qty) {
             data.items.push({
-              hs_code: hs,
-              product_name: prod,
-              quantity: qty,
-              unit_price: price,
-              unit: unit
+              hs_code: hs, product_name: prod, quantity: qty, unit_price: price, unit: unit
             });
           }
         });
 
         if (data.items.length === 0) {
-          alert("Please add at least one item with complete details!");
+          showToast("Please add at least one valid item.", true);
           return;
         }
 
-        // 3. Send to Backend
+        // Mock API Call (Replace with real fetch)
         try {
-          console.log('Sending data:', JSON.stringify(data, null, 2));
+          // Note: In real app, uncomment the fetch block below
+          /*
+          let response = await fetch("/export/api/shipping-bill", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+          let result = await response.json();
+          if (response.ok) { ... }
+          */
+          
+          // Using fetch as per your original code:
+           console.log('Sending data:', JSON.stringify(data, null, 2));
           let response = await fetch("/export/api/shipping-bill", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(data),
           });
 
-          console.log('Response status:', response.status);
           let result = await response.json();
-          console.log('Response body:', result);
-            if (response.ok) {
-            alert(
-              "Success! Bill ID: " +
-                result.sb_id +
-                "\nTotal Value: " +
-                result.total_fob
-            );
-            // Reset form
+          if (response.ok) {
+            showToast(`Success! Bill Created (ID: ${result.sb_id})`);
             resetForm();
           } else {
-            alert("Error: " + result.error);
+            showToast("Error: " + result.error, true);
           }
+
         } catch (error) {
           console.error("Request failed:", error);
-          alert("Failed to submit: " + error.message);
+          showToast("Failed to connect to server.", true);
         }
       }
 
-      // Add one empty row to start
-      addItemRow();
-
+      // 5. Utilities
       function resetForm(){
-        document.getElementById("sb_number").value = "";
-        document.getElementById("sb_date").value = "";
-        document.getElementById("exporter").value = "";
-        document.getElementById("iec").value = "";
-        document.getElementById("exporter_addr").value = "";
-        document.getElementById("consignee").value = "";
-        document.getElementById("consignee_addr").value = "";
-        document.getElementById("pol").value = "";
-        document.getElementById("pod").value = "";
-        document.getElementById("invoice").value = "";
-        document.getElementById("country_origin").value = "";
-        document.getElementById("marks").value = "";
-        document.getElementById("packages").value = "";
-        document.getElementById("gross_weight").value = "";
-        document.getElementById("net_weight").value = "";
+        document.querySelectorAll("input, textarea").forEach(i => i.value = "");
         document.getElementById("itemsContainer").innerHTML = "";
-        addItemRow();
+        addItemRow(); // Add one clean row
+        calculateGrandTotal();
+        showToast("Form has been reset");
       }
+
+      function showToast(message, isError = false) {
+        let toast = document.getElementById("toast");
+        let msg = document.getElementById("toastMsg");
+        msg.innerText = message;
+        toast.className = isError ? "toast error" : "toast";
+        toast.style.display = "block";
+        
+        setTimeout(() => {
+            toast.style.display = "none";
+        }, 3000);
+      }
+
+      // Initialize
+      addItemRow();
     </script>
   </body>
 </html>
